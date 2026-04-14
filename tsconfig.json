@@ -3,9 +3,9 @@
   "compilerOptions": {
     // Environment Settings
     "target": "es2022",
-    "module": "esnext",
+    "module": "es2022",
     "lib": ["ES2022"],
-    "types": ["node"],
+    "types": ["node", "express"],
 
     // Stricter Typechecking Options
     "noUncheckedIndexedAccess": true,

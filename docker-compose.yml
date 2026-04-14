@@ -1,0 +1,26 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:latest
+    container_name: openjob-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${PGDATABASE}
+      POSTGRES_USER: ${PGUSER}
+      POSTGRES_PASSWORD: ${PGPASSWORD}
+      # Error require PGData for Postgres 18
+      # https://github.com/docker-library/postgres/pull/1259#issuecomment-2215493289
+      # PGDATA: /var/lib/postgresql/data
+    ports:
+      - '5432:5432'
+    # volumes:
+    #   - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${PGUSER}']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+# volumes:
+#   pgdata:
