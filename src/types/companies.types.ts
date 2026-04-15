@@ -11,6 +11,8 @@ export type CompanyRecord = {
   name: string;
   location: string | null;
   description: string | null;
+  created_at: string | null;
+  updated_at: string | null;
 };
 
 export type CompanyResponse = {
@@ -18,4 +20,6 @@ export type CompanyResponse = {
   name: string;
   location: string | null;
   description: string | null;
+  created_at: string | null;
+  updated_at: string | null;
 };

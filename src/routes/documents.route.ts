@@ -1,9 +1,10 @@
 import DocumentsController from '@/controller/documents.controller';
+import { authMiddleware } from '@/middleware/auth.middleware';
+import { uploadFileMiddleware } from '@/middleware/upload.middleware';
 import { validateMiddleware } from '@/middleware/validate.middleware';
 import {
-  createDocumentSchema,
   documentIdParamsSchema,
-  updateDocumentSchema,
+  uploadDocumentSchema,
 } from '@/validators/documents.validate';
 import { Router } from 'express';
 
@@ -12,8 +13,10 @@ const documentsController = new DocumentsController();
 
 router.post(
   '/',
-  validateMiddleware(createDocumentSchema),
-  documentsController.createDocument,
+  authMiddleware,
+  uploadFileMiddleware,
+  validateMiddleware(uploadDocumentSchema, 'file'),
+  documentsController.uploadDocument,
 );
 router.get('/', documentsController.getDocuments);
 router.get(
@@ -21,14 +24,9 @@ router.get(
   validateMiddleware(documentIdParamsSchema, 'params'),
   documentsController.getDocumentById,
 );
-router.put(
-  '/:id',
-  validateMiddleware(documentIdParamsSchema, 'params'),
-  validateMiddleware(updateDocumentSchema),
-  documentsController.updateDocumentById,
-);
 router.delete(
   '/:id',
+  authMiddleware,
   validateMiddleware(documentIdParamsSchema, 'params'),
   documentsController.deleteDocumentById,
 );

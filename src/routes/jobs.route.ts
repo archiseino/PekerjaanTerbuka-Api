@@ -40,6 +40,22 @@ router.get(
   validateMiddleware(jobIdCategoryCompanySchema, 'params'),
   jobsController.getJobsByCategoryId,
 );
+router.put(
+  '/:id',
+  authMiddleware,
+  validateMiddleware(jobIdParamsSchema, 'params'),
+  validateMiddleware(updateJobSchema),
+  jobsController.updateJobById,
+);
+router.delete(
+  '/:id',
+  authMiddleware,
+
+  validateMiddleware(jobIdParamsSchema, 'params'),
+  jobsController.deleteJobById,
+);
+
+// Bookmark routes
 router.post(
   '/:id/bookmark',
   authMiddleware,
@@ -57,20 +73,6 @@ router.delete(
   authMiddleware,
   validateMiddleware(bookmarkJobParamsSchema, 'params'),
   bookmarksController.deleteBookmarkByJobAndUserId,
-);
-router.put(
-  '/:id',
-  authMiddleware,
-  validateMiddleware(jobIdParamsSchema, 'params'),
-  validateMiddleware(updateJobSchema),
-  jobsController.updateJobById,
-);
-router.delete(
-  '/:id',
-  authMiddleware,
-
-  validateMiddleware(jobIdParamsSchema, 'params'),
-  jobsController.deleteJobById,
 );
 
 export default router;

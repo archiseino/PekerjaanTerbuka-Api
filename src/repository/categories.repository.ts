@@ -32,7 +32,7 @@ class CategoriesRepository {
   async getCategories(): Promise<CategoryRecord[]> {
     const query = {
       text: `
-				SELECT id, name
+				SELECT id, name, created_at, updated_at
 				FROM categories
 				ORDER BY created_at DESC
 			`,

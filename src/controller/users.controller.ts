@@ -20,10 +20,14 @@ class UsersController {
   };
 
   getUserById = async (req: Request, res: Response) => {
-    const user = await this._usersService.getUserById(
+    const result = await this._usersService.getUserById(
       req.params['id'] as string,
     );
-    return sendSuccess(res, user, 'User fetched successfully');
+    res.setHeader(
+      'X-Data-Source',
+      result.meta?.fromCache ? 'cache' : 'database',
+    );
+    return sendSuccess(res, result.data, 'User fetched successfully');
   };
 
   updateUserById = async (req: Request, res: Response) => {

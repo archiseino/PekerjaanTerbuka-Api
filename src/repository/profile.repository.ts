@@ -67,10 +67,17 @@ class ProfileRepository {
 					a.user_id,
 					a.job_id,
 					a.status,
-					a.created_at,
-					a.updated_at,
 					j.title AS job_title,
-					j.status AS job_status
+          j.description AS job_description,
+          j.job_type AS job_job_type,
+          j.company_id AS job_company_id,
+          j.experience_level AS job_experience_level,
+          j.location_type AS job_location_type,
+          j.location_city AS job_location_city,
+          j.is_salary_visible AS job_is_salary_visible,
+					j.status AS job_status,
+          a.created_at,
+					a.updated_at
 				FROM applications a
 				JOIN jobs j ON j.id = a.job_id
 				WHERE a.user_id = $1

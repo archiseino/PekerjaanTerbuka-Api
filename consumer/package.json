@@ -1,0 +1,23 @@
+{
+  "name": "openjobs-consumers",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx src/consumer.ts",
+    "dev:watch": "tsx watch src/consumer.ts",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc && tsc-alias"
+  },
+  "dependencies": {
+    "amqplib": "^0.10.9",
+    "dotenv": "^17.2.3",
+    "nodemailer": "^8.0.5",
+    "pg": "^8.16.3",
+    "tsx": "^4.21.0",
+    "tsc-alias": "^1.8.16"
+  },
+  "devDependencies": {
+    "@types/nodemailer": "^8.0.0"
+  }
+}

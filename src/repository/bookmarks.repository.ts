@@ -28,9 +28,11 @@ class BookmarksRepository {
   async getBookmarks(): Promise<BookmarkRecord[]> {
     const query = {
       text: `
-				SELECT id, user_id, job_id
-				FROM bookmarks
-				ORDER BY created_at DESC
+				SELECT b.id, b.user_id, b.job_id, u.name, u.email, u.role, j.title, j.description, j.company_id, j.job_type, j.experience_level, j.location_type, j.location_city, j.salary_min, j.salary_max, j.is_salary_visible, b.created_at, b.updated_at
+				FROM bookmarks b
+				LEFT JOIN users u ON b.user_id = u.id
+				LEFT JOIN jobs j ON b.job_id = j.id
+				ORDER BY b.created_at DESC
 			`,
     };
 

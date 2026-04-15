@@ -40,9 +40,10 @@ class ApplicationsRepository {
   async getApplications(): Promise<ApplicationRecord[]> {
     const query = {
       text: `
-                SELECT id, user_id, job_id, status, created_at, updated_at
-                FROM applications
-                ORDER BY created_at DESC
+                SELECT a.id, a.user_id, a.job_id, a.status, j.title, j.description, j.job_type, j.experience_level, j.location_type, j.location_city, j.is_salary_visible, a.created_at, a.updated_at
+                FROM applications a
+                JOIN jobs j ON a.job_id = j.id
+                ORDER BY a.created_at DESC
             `,
     };
 
@@ -135,19 +136,25 @@ class ApplicationsRepository {
     return result.rows[0] as ApplicationRecord;
   }
 
-  async deleteApplicationById(id: string): Promise<{ id: string }> {
+  async deleteApplicationById(
+    id: string,
+  ): Promise<{ id: string; user_id: string; job_id: string }> {
     const query = {
-      text: 'DELETE FROM applications WHERE id = $1 RETURNING id',
+      text: 'DELETE FROM applications WHERE id = $1 RETURNING id, user_id, job_id',
       values: [id],
     };
 
-    const result = await this._pool.query<{ id: string }>(query);
+    const result = await this._pool.query<{
+      id: string;
+      user_id: string;
+      job_id: string;
+    }>(query);
 
     if (!result.rows.length) {
       throw new NotFoundError('NotFound');
     }
 
-    return result.rows[0] as { id: string };
+    return result.rows[0] as { id: string; user_id: string; job_id: string };
   }
 }
 

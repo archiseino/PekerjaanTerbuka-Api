@@ -10,15 +10,6 @@ class BookmarksController {
     this._bookmarksService = bookmarksService;
   }
 
-  // private getUserIdFromAuth(res: Response): string {
-  //   const userId = (res.locals['user'] as { id?: unknown })?.id;
-  //   if (typeof userId !== 'string' || userId.length === 0) {
-  //     throw new UnauthorizedError('User id is missing from token payload');
-  //   }
-
-  //   return userId;
-  // }
-
   // Type guard to validate the userId
   private getUserIdFromMiddleware(res: Response): string {
     const userId = res.locals['user'].id as string | undefined;
@@ -30,9 +21,13 @@ class BookmarksController {
 
   getBookmarks = async (_req: Request, res: Response) => {
     const bookmarks = await this._bookmarksService.getBookmarks();
+    res.setHeader(
+      'X-Data-Source',
+      bookmarks.meta?.fromCache ? 'cache' : 'database',
+    );
     return sendSuccess(
       res,
-      { bookmarks: bookmarks },
+      { bookmarks: bookmarks.data },
       'Bookmarks fetched successfully',
     );
   };
@@ -48,12 +43,16 @@ class BookmarksController {
 
   getBookmarkByJobAndUserId = async (req: Request, res: Response) => {
     const userId = this.getUserIdFromMiddleware(res);
-    const bookmark = await this._bookmarksService.getBookmarkByUserAndJob(
+    const result = await this._bookmarksService.getBookmarkByUserAndJob(
       userId,
       req.params['id'] as string,
       req.params['bookmarkId'] as string,
     );
-    return sendSuccess(res, bookmark, 'Bookmark fetched successfully');
+    res.setHeader(
+      'X-Data-Source',
+      result.meta?.fromCache ? 'cache' : 'database',
+    );
+    return sendSuccess(res, result.data, 'Bookmark fetched successfully');
   };
 
   deleteBookmarkByJobAndUserId = async (req: Request, res: Response) => {

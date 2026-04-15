@@ -35,6 +35,7 @@ application code using nanoid.
 - Job posting and filtering
 - Application flow per user/job
 - Bookmark by job and user
+- PDF document upload (multer, max 5 MB, PDF MIME validation)
 - Profile endpoints (summary, applications, bookmarks)
 - Health check endpoint
 
@@ -66,6 +67,21 @@ PGPASSWORD=postgres
 ACCESS_TOKEN_KEY=your_access_secret
 REFRESH_TOKEN_KEY=your_refresh_secret
 ACCESS_TOKEN_EXPIRES_IN=1h
+
+REDIS_HOST=localhost
+
+RABBITMQ_HOST=localhost
+RABBITMQ_PORT=5672
+RABBITMQ_USER=guest
+RABBITMQ_PASSWORD=guest
+
+MAIL_HOST=smtp.example.com
+MAIL_PORT=587
+MAIL_USER=your-email@example.com
+MAIL_PASSWORD=your-password
+
+# Optional full URL override
+AMQP_URL=
 ```
 
 ## Installation
@@ -110,6 +126,26 @@ Watch mode:
 npm run dev:watch
 ```
 
+## Consumer App (RabbitMQ + Email)
+
+The consumer app lives in `consumers/` and has its own package setup.
+
+Install consumer dependencies:
+
+```bash
+cd consumers
+npm install
+```
+
+Run consumer:
+
+```bash
+npm run dev
+```
+
+The consumer reads RabbitMQ credentials from `RABBITMQ_HOST`, `RABBITMQ_PORT`,
+`RABBITMQ_USER`, and `RABBITMQ_PASSWORD` (or `AMQP_URL` when provided).
+
 ## Build and Run Production
 
 ```bash
@@ -153,6 +189,27 @@ npm run lint
 - /bookmarks
 - /documents
 - /profile
+
+## Document Upload API
+
+Upload PDF file (multipart/form-data):
+
+- `POST /documents/upload`
+- Field `file`: PDF file only
+- Max file size: 5 MB
+- Additional body fields:
+  - `user_id` (required)
+  - `type` (optional: `resume`, `cover_letter`, `portfolio`, `other`)
+
+Behavior:
+
+- Uploaded file is stored in `uploads/`
+- Stored filename is persisted to the `documents` table (`name` column)
+- File URL is persisted to the `documents` table (`url` column)
+
+Display uploaded PDF:
+
+- `GET /documents/files/:filename`
 
 Most mutating endpoints are protected using Bearer token via auth middleware.
 

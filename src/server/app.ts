@@ -1,4 +1,5 @@
 import express from 'express';
+import path from 'node:path';
 import { errorMiddleware } from '@/middleware/error.middleware';
 import usersRoute from '@/routes/users.route';
 import categoriesRoute from '@/routes/categories.route';
@@ -13,6 +14,9 @@ import profileRoute from '@/routes/profile.route';
 const app = express();
 
 app.use(express.json());
+
+// Serve uploaded files statically at /uploads
+app.use('/uploads', express.static(path.resolve(process.cwd(), 'uploads')));
 
 app.get('/health', (_req, res) => {
   res.status(200).json({ status: 'ok' });

@@ -10,8 +10,8 @@ const applicationStatusEnum = z.enum([
 export const createApplicationSchema = z
   .object({
     user_id: z.string().min(1, 'Invalid user id format'),
-    job_id: z.string().min(1, 'Invalid job id format').optional(),
-    status: applicationStatusEnum.optional(),
+    job_id: z.string().min(1, 'Invalid job id format'),
+    status: applicationStatusEnum,
   })
   .strict();
 

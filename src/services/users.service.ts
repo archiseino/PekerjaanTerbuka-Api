@@ -1,11 +1,13 @@
 import bcrypt from 'bcrypt';
 import UsersRepository from '@/repository/users.repository';
+import cacheService from '@/config/redis';
 import {
   CreateUserInput,
   UpdateUserInput,
   UserRecord,
 } from '@/types/users.types';
-import { UnauthorizedError } from '@/utils/errors';
+import { InvariantError, UnauthorizedError } from '@/utils/errors';
+import { ServiceResult } from '@/utils/wrapper';
 
 class UsersService {
   private readonly _usersRepository: UsersRepository;
@@ -26,8 +28,28 @@ class UsersService {
     return this._usersRepository.getUsers();
   }
 
-  async getUserById(id: string): Promise<UserRecord> {
-    return this._usersRepository.getUserById(id);
+  async getUserById(id: string): Promise<ServiceResult<UserRecord>> {
+    const cacheKey = `user:${id}`;
+
+    try {
+      const cached = await cacheService.get(cacheKey);
+      if (cached) {
+        return {
+          data: JSON.parse(cached) as UserRecord,
+          meta: { fromCache: true },
+        };
+      }
+    } catch (err) {
+      throw new InvariantError(`${err} - Cache get failed`);
+    }
+    const user = await this._usersRepository.getUserById(id);
+    try {
+      await cacheService.set(cacheKey, JSON.stringify(user), 3600);
+    } catch (err) {
+      throw new InvariantError(`${err} - Cache set failed`);
+    }
+
+    return { data: user, meta: { fromCache: false } };
   }
 
   async getUsersCredentials(email: string, password: string): Promise<string> {
@@ -47,6 +69,7 @@ class UsersService {
     payload: UpdateUserInput,
   ): Promise<UserRecord> {
     const hashedPassword = await bcrypt.hash(payload.password, 10);
+    await cacheService.del(`user:${id}`);
     return this._usersRepository.updateUserById(id, {
       ...payload,
       password: hashedPassword,

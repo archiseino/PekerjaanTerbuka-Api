@@ -10,7 +10,14 @@ class CompaniesController {
   }
 
   createCompany = async (req: Request, res: Response) => {
-    const company = await this._companiesService.createCompany(req.body);
+    const userId = res.locals['user'].id as string;
+    if (typeof userId !== 'string' || userId.length === 0) {
+      throw new Error('User id is missing from token payload');
+    }
+    const company = await this._companiesService.createCompany(
+      userId,
+      req.body,
+    );
     return sendSuccess(res, company, 'Company created successfully', 201);
   };
 
@@ -24,10 +31,14 @@ class CompaniesController {
   };
 
   getCompanyById = async (req: Request, res: Response) => {
-    const company = await this._companiesService.getCompanyById(
+    const result = await this._companiesService.getCompanyById(
       req.params['id'] as string,
     );
-    return sendSuccess(res, company, 'Company fetched successfully');
+    res.setHeader(
+      'X-Data-Source',
+      result.meta?.fromCache ? 'cache' : 'database',
+    );
+    return sendSuccess(res, result.data, 'Company fetched successfully');
   };
 
   updateCompanyById = async (req: Request, res: Response) => {

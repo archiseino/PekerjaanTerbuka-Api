@@ -14,12 +14,15 @@ class CompaniesRepository {
     this._pool = new Pool();
   }
 
-  async addCompany(payload: CreateCompanyInput): Promise<CompanyRecord> {
+  async addCompany(
+    userId: string,
+    payload: CreateCompanyInput,
+  ): Promise<CompanyRecord> {
     const id = generateId();
     const query = {
       text: `
-				INSERT INTO companies (id, name, location, description)
-				VALUES ($1, $2, $3, $4)
+				INSERT INTO companies (id, name, location, description, user_id)
+				VALUES ($1, $2, $3, $4, $5)
 				RETURNING id, name, location, description
 			`,
       values: [
@@ -27,6 +30,7 @@ class CompaniesRepository {
         payload.name,
         payload.location ?? null,
         payload.description ?? null,
+        userId,
       ],
     };
 
@@ -37,7 +41,7 @@ class CompaniesRepository {
   async getCompanies(): Promise<CompanyRecord[]> {
     const query = {
       text: `
-				SELECT id, name, location, description
+				SELECT id, name, location, description, created_at, updated_at
 				FROM companies
 				ORDER BY created_at DESC
 			`,

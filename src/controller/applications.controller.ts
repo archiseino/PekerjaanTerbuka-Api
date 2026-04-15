@@ -31,33 +31,44 @@ class ApplicationsController {
   };
 
   getApplicationsByUserId = async (req: Request, res: Response) => {
-    const applications =
-      await this._applicationsService.getApplicationsByUserId(
-        req.params['id'] as string,
-      );
+    const result = await this._applicationsService.getApplicationsByUserId(
+      req.params['id'] as string,
+    );
+    res.setHeader(
+      'X-Data-Source',
+      result.meta?.fromCache ? 'cache' : 'database',
+    );
     return sendSuccess(
       res,
-      { applications },
+      { applications: result.data },
       'Applications fetched successfully',
     );
   };
 
   getApplicationsByJobId = async (req: Request, res: Response) => {
-    const applications = await this._applicationsService.getApplicationsByJobId(
+    const result = await this._applicationsService.getApplicationsByJobId(
       req.params['id'] as string,
+    );
+    res.setHeader(
+      'X-Data-Source',
+      result.meta?.fromCache ? 'cache' : 'database',
     );
     return sendSuccess(
       res,
-      { applications },
+      { applications: result.data },
       'Applications fetched successfully',
     );
   };
 
   getApplicationById = async (req: Request, res: Response) => {
-    const application = await this._applicationsService.getApplicationById(
+    const result = await this._applicationsService.getApplicationById(
       req.params['id'] as string,
     );
-    return sendSuccess(res, application, 'Application fetched successfully');
+    res.setHeader(
+      'X-Data-Source',
+      result.meta?.fromCache ? 'cache' : 'database',
+    );
+    return sendSuccess(res, result.data, 'Application fetched successfully');
   };
 
   updateApplicationById = async (req: Request, res: Response) => {
